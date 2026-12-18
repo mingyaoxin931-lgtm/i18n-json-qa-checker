@@ -1,0 +1,10 @@
+{
+  "_sample_notice": "Northpine clean sample",
+  "nav.workspace": "Workspace",
+  "nav.billing": "Billing",
+  "btn.save": "Save",
+  "billing.seats_left": "%d seats left",
+  "hello.user": "Hello, {userName}",
+  "toast.count": "{{count}} tickets open",
+  "empty.title": "No results"
+}

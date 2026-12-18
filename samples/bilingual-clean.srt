@@ -1,0 +1,15 @@
+1
+00:00:01,000 --> 00:00:03,200
+Welcome back to Ship Notes.
+欢迎回到《Ship Notes》。
+
+2
+00:00:03,400 --> 00:00:05,800
+Today: PulseDesk Sample launch.
+今天拆解 PulseDesk 发布。
+
+3
+00:00:06,000 --> 00:00:08,500
+Empty states are clearer now.
+空状态文案也更清晰。
+

@@ -1,0 +1,10 @@
+{
+  "_sample_notice": "Clean zh-CN sample",
+  "nav.workspace": "工作区",
+  "nav.billing": "账单",
+  "btn.save": "保存",
+  "billing.seats_left": "剩余 %d 个席位",
+  "hello.user": "你好，{userName}",
+  "toast.count": "{{count}} 个工单未关闭",
+  "empty.title": "无结果"
+}

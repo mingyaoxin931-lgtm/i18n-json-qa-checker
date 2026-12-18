@@ -1,0 +1,9 @@
+{
+  "app": {
+    "title": "Configuración del equipo",
+    "members": {
+      "invite": "Invitar a personas",
+      "remove": "Eliminar {{nombre}}"
+    }
+  }
+}

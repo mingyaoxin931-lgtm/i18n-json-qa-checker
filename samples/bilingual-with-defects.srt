@@ -1,0 +1,26 @@
+1
+00:00:01,000 --> 00:00:02,200
+This English line is intentionally longer than forty-two characters exactly here.
+欢迎回来这是一条故意超过二十二个汉字限制的中文示例行用来触发行长
+第三行多余
+
+2
+00:00:02,000 --> 00:00:02,400
+ABCDEFGHIJKLMNOPQRSTUV
+超速阅读测试字样一二三四
+
+3
+00:00:05,000 --> 00:00:04,000
+Inverted timeline
+时间倒挂
+
+4
+00:00:06,000 --> 00:00:08,000
+Overlap next
+重叠下一段
+
+5
+00:00:07,500 --> 00:00:09,000
+Overlapped cue
+被重叠
+

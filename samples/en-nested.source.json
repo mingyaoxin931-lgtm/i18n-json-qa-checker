@@ -1,0 +1,12 @@
+{
+  "app": {
+    "title": "Team settings",
+    "members": {
+      "invite": "Invite {count} people",
+      "remove": "Remove {{name}}"
+    }
+  },
+  "errors": {
+    "required": "%s is required"
+  }
+}

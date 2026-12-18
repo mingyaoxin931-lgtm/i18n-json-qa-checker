@@ -1,0 +1,11 @@
+{
+  "_sample_notice": "Intentionally broken zh-CN sample",
+  "nav.workspace": "工作区",
+  "nav.billing": "",
+  "btn.save": "保存",
+  "billing.seats_left": "剩余席位",
+  "hello.user": "你好，{用户名}",
+  "toast.count": "工单未关闭",
+  "legacy.beta": "旧版 Beta",
+  "ghost.key": "多余键"
+}
