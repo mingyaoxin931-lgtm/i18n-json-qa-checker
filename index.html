@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Northpine Free i18n JSON &amp; SRT QA Checker</title>
+<style>
+:root{
+  --bg:#0b1220;--panel:#111827;--panel2:#0f172a;--text:#e5e7eb;--muted:#94a3b8;
+  --line:#1f2937;--accent:#14b8a6;--accent2:#38bdf8;--danger:#f87171;--warn:#fbbf24;--ok:#34d399;
+  --chip:#1e293b;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:
+  radial-gradient(900px 480px at 8% -10%,#134e4a 0%,transparent 55%),
+  radial-gradient(800px 420px at 100% 0%,#1e3a8a 0%,transparent 50%),var(--bg);
+  color:var(--text);line-height:1.45}
+.wrap{width:min(1180px,calc(100% - 1.5rem));margin:0 auto;padding:1rem 0 2.5rem}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.brand{font-weight:800;font-size:1.15rem}.brand span{color:var(--accent)}
+.sub{color:var(--muted);font-size:.88rem;margin-top:.2rem}
+.badge{display:inline-block;margin-top:.45rem;font-size:.75rem;font-weight:700;letter-spacing:.04em;
+  border:1px solid rgba(20,184,166,.4);color:#99f6e4;background:rgba(20,184,166,.08);
+  border-radius:999px;padding:.25rem .65rem}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:var(--muted);padding:.4rem .8rem;cursor:pointer;font-weight:700}
+.lang button.active{background:var(--accent);color:#042f2e}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 1rem}
+.tab{border:1px solid var(--line);background:rgba(17,24,39,.7);color:var(--muted);border-radius:12px;
+  padding:.55rem .9rem;cursor:pointer;font-weight:700}
+.tab.active{background:rgba(20,184,166,.15);color:#99f6e4;border-color:rgba(20,184,166,.45)}
+.panel{background:rgba(17,24,39,.9);border:1px solid var(--line);border-radius:16px;padding:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:.82rem;color:var(--muted);margin:0 0 .35rem;font-weight:650}
+textarea,input[type=number]{
+  width:100%;background:#020617;border:1px solid var(--line);border-radius:12px;color:var(--text);
+  padding:.7rem .8rem;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+textarea{min-height:220px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.85rem 0}
+button.btn,a.btn{
+  border:0;border-radius:11px;padding:.55rem .85rem;font-weight:750;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;gap:.35rem;font-size:.9rem}
+.btn.primary{background:var(--accent);color:#042f2e}
+.btn.secondary{background:transparent;color:var(--accent2);border:1px solid rgba(56,189,248,.4)}
+.btn.ghost{background:rgba(148,163,184,.12);color:var(--text)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin:.7rem 0}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:.7rem .75rem}
+.kpi .n{font-size:1.35rem;font-weight:800}.kpi .l{font-size:.75rem;color:var(--muted)}
+.verdict-pass{color:var(--ok)}.verdict-fail{color:var(--danger)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:.55rem .6rem;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{background:#0b1324;color:#cbd5e1;position:sticky;top:0}
+.tag{display:inline-block;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:800}
+.tag-err{background:rgba(248,113,113,.15);color:#fecaca;border:1px solid rgba(248,113,113,.35)}
+.tag-warn{background:rgba(251,191,36,.12);color:#fde68a;border:1px solid rgba(251,191,36,.35)}
+.tag-ok{background:rgba(52,211,153,.12);color:#a7f3d0;border:1px solid rgba(52,211,153,.35)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;word-break:break-word}
+.msg{margin:.5rem 0;padding:.65rem .75rem;border-radius:10px;font-size:.9rem}
+.msg-err{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#fecaca}
+.msg-ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:#a7f3d0}
+.msg-info{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);color:#bae6fd}
+.hidden{display:none !important}
+.thresh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;margin-bottom:.7rem}
+@media (max-width:900px){.thresh{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.footer-cta{margin-top:1.1rem;display:grid;grid-template-columns:1.2fr 1fr;gap:.8rem}
+@media (max-width:860px){.footer-cta{grid-template-columns:1fr}}
+.cta{background:rgba(15,23,42,.92);border:1px solid var(--line);border-radius:16px;padding:1rem}
+.cta h3{margin:.1rem 0 .45rem;font-size:1rem}
+.cta p{margin:0 0 .55rem;color:var(--muted);font-size:.88rem}
+.note{font-size:.75rem;color:#64748b;word-break:break-all;margin-top:.35rem}
+.foot{margin-top:1rem;color:var(--muted);font-size:.82rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand"><span>Northpine</span> Free i18n JSON &amp; SRT QA Checker</div>
+      <div class="sub" data-i18n="subtitle">Mechanical pre-release checks for nested locale JSON and bilingual SRT. Runs entirely in your browser.</div>
+      <div class="badge">100% Client-Side · Zero Upload · Runs Locally in Your Browser</div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="btn-en" class="active" data-lang="en">EN</button>
+      <button type="button" id="btn-zh" data-lang="zh">中文</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab active" id="tab-json-btn" data-tab="json" data-i18n="tabJson">JSON Placeholder &amp; Missing Key Diff</button>
+    <button type="button" class="tab" id="tab-srt-btn" data-tab="srt" data-i18n="tabSrt">SRT Subtitle CPS &amp; Line-Length</button>
+  </nav>
+
+  <section id="panel-json" class="panel">
+    <div class="grid2">
+      <div>
+        <label for="srcJson" data-i18n="lblSrc">Source JSON (EN)</label>
+        <textarea id="srcJson" spellcheck="false" placeholder='{"btn.save":"Save"}'></textarea>
+      </div>
+      <div>
+        <label for="tgtJson" data-i18n="lblTgt">Target JSON (e.g. zh-CN / es-419)</label>
+        <textarea id="tgtJson" spellcheck="false" placeholder='{"btn.save":"保存"}'></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="json-run" data-i18n="btnRun">Run QA Check</button>
+      <button type="button" class="btn secondary" id="json-sample-bad" data-i18n="btnSampleBad">Load Sample (With Defects)</button>
+      <button type="button" class="btn secondary" id="json-sample-ok" data-i18n="btnSampleOk">Load Clean Sample (PASS)</button>
+      <button type="button" class="btn ghost" id="json-clear" data-i18n="btnClear">Clear</button>
+      <button type="button" class="btn ghost" id="json-copy" data-i18n="btnCopy">Copy Markdown Report</button>
+    </div>
+    <div id="json-msg"></div>
+    <div id="json-kpis" class="kpis hidden"></div>
+    <div id="json-table" class="table-wrap hidden"></div>
+  </section>
+
+  <section id="panel-srt" class="panel hidden">
+    <div class="thresh">
+      <div><label for="maxLatin" data-i18n="lblLatin">Latin Max Chars/Line</label><input id="maxLatin" type="number" value="42" min="10" max="120"/></div>
+      <div><label for="maxCjk" data-i18n="lblCjk">CJK Max Chars/Line</label><input id="maxCjk" type="number" value="22" min="8" max="80"/></div>
+      <div><label for="maxLines" data-i18n="lblLines">Max Lines/Cue</label><input id="maxLines" type="number" value="2" min="1" max="6"/></div>
+      <div><label for="cpsWarn" data-i18n="lblCpsWarn">Warn CPS</label><input id="cpsWarn" type="number" value="17" min="5" max="40" step="0.1"/></div>
+      <div><label for="cpsErr" data-i18n="lblCpsErr">Error CPS</label><input id="cpsErr" type="number" value="20" min="5" max="50" step="0.1"/></div>
+    </div>
+    <label for="srtText" data-i18n="lblSrt">Paste .srt text</label>
+    <textarea id="srtText" spellcheck="false" placeholder="1&#10;00:00:01,000 --> 00:00:03,000&#10;Hello"></textarea>
+    <div class="actions">
+      <button type="button" class="btn primary" id="srt-run" data-i18n="btnRunSrt">Run SRT Check</button>
+      <button type="button" class="btn secondary" id="srt-sample-bad" data-i18n="btnSampleBad">Load Sample (With Defects)</button>
+      <button type="button" class="btn secondary" id="srt-sample-ok" data-i18n="btnSampleOk">Load Clean Sample (PASS)</button>
+      <button type="button" class="btn ghost" id="srt-clear" data-i18n="btnClear">Clear</button>
+      <button type="button" class="btn ghost" id="srt-copy" data-i18n="btnCopy">Copy Markdown Report</button>
+    </div>
+    <div id="srt-msg"></div>
+    <div id="srt-kpis" class="kpis hidden"></div>
+    <div id="srt-table" class="table-wrap hidden"></div>
+  </section>
+
+  <p class="foot">Source and README: <a href="https://github.com/mingyaoxin931-lgtm/i18n-json-qa-checker" style="color:#38bdf8">github.com/mingyaoxin931-lgtm/i18n-json-qa-checker</a> · <a href="https://northpine-g03-i18n-qa.pages.dev/" style="color:#38bdf8">Northpine</a></p>
+  <p class="foot" data-i18n="disclaimer">Northpine mechanical checker · Sample tooling · Does not grant translation rights · Does not replace human linguistic review.</p>
+</div>
+
+<script>
+(function () {
+"use strict";
+var I18N = {
+  en: {
+    subtitle: "Mechanical pre-release checks for nested locale JSON and bilingual SRT. Runs entirely in your browser.",
+    tabJson: "JSON Placeholder & Missing Key Diff",
+    tabSrt: "SRT Subtitle CPS & Line-Length",
+    lblSrc: "Source JSON (EN)",
+    lblTgt: "Target JSON (e.g. zh-CN / es-419)",
+    btnRun: "Run QA Check", btnRunSrt: "Run SRT Check",
+    btnSampleBad: "Load Sample (With Defects)", btnSampleOk: "Load Clean Sample (PASS)",
+    btnClear: "Clear", btnCopy: "Copy Markdown Report",
+    lblLatin: "Latin Max Chars/Line", lblCjk: "CJK Max Chars/Line", lblLines: "Max Lines/Cue",
+    lblCpsWarn: "Warn CPS", lblCpsErr: "Error CPS", lblSrt: "Paste .srt text",
+    cta1t: "$19.99 i18n QA + Glossary All-in-One Bundle v1",
+    cta1d: "Python i18n QA checker for JSON locale files & SRT subtitles + SaaS glossary pack + sample fixtures and CI/CD guide. 14-day fix-first refund.",
+    cta1b: "Buy All-in-One Bundle — $19.99",
+    cta2t: "$19.99 i18n QA + Glossary All-in-One Bundle v1",
+    cta2d: "Zero-dependency Python checkers + 160-term EN/zh-CN/es-419 glossary. 14-day fix-first refund.",
+    cta2b: "Get the $19.99 All-in-One Bundle", ctaHome: "Back to sample site",
+    refund: "14-day fix-first refund policy: if files are corrupted, unopenable, materially different from the description, or you were charged twice, email mingyaoxin931@gmail.com within 14 days-we will fix/replace first and refund promptly if unresolved.",
+    disclaimer: "Northpine mechanical checker · Sample tooling · Does not grant translation rights · Does not replace human linguistic review.",
+    totalKeys: "Total Keys", errors: "Errors", warnings: "Warnings", verdict: "Verdict", cues: "Cues",
+    copied: "Markdown report copied.", copyFail: "Copy failed - select the report manually.",
+    invalidJson: "Invalid JSON", noIssues: "No issues found.",
+    sev: "Severity", type: "Type", key: "Key / Cue", detail: "Detail", text: "Text"
+  },
+  zh: {
+    subtitle: "嵌套 locale JSON 与双语 SRT 的发版前机械质检。完全在浏览器本地运行，不上传。",
+    tabJson: "JSON 占位符与缺键 Diff", tabSrt: "SRT 行长与 CPS 质检",
+    lblSrc: "源 JSON（EN）", lblTgt: "目标 JSON（如 zh-CN / es-419）",
+    btnRun: "运行质检", btnRunSrt: "运行 SRT 质检",
+    btnSampleBad: "加载缺陷样例", btnSampleOk: "加载干净样例（PASS）",
+    btnClear: "清空", btnCopy: "复制 Markdown 报告",
+    lblLatin: "拉丁行最大字符", lblCjk: "CJK 行最大字符", lblLines: "每段最大行数",
+    lblCpsWarn: "CPS 警告阈值", lblCpsErr: "CPS 错误阈值", lblSrt: "粘贴 .srt 文本",
+    cta1t: "$19.99 i18n 质检 + 术语表一体化合集 v1",
+    cta1d: "Python i18n 质检脚本（JSON 语言文件与 SRT 字幕）+ SaaS 术语包 + 样例数据与 CI/CD 指南。14 天先修后退。",
+    cta1b: "购买一体化合集 — $19.99",
+    cta2t: "$19.99 i18n 质检 + 术语表一体化合集 v1",
+    cta2d: "零依赖 Python 质检脚本 + 160 条 EN/简中/es-419 术语表。14 天先修后退。",
+    cta2b: "获取 $19.99 一体化合集", ctaHome: "返回样例站",
+    refund: "14 天先修补后退款：若文件损坏、无法打开、与描述明显不符或重复扣款，请在 14 天内发信 mingyaoxin931@gmail.com——我们先修补/重发，无法解决则及时退款。",
+    disclaimer: "Northpine 机械质检 · 示意工具 · 不授予翻译权 · 不能替代人工语义审校。",
+    totalKeys: "键总数", errors: "错误", warnings: "警告", verdict: "结论", cues: "字幕段",
+    copied: "Markdown 报告已复制。", copyFail: "复制失败，请手动选择报告。",
+    invalidJson: "JSON 非法", noIssues: "未发现问题。",
+    sev: "级别", type: "类型", key: "键 / 段", detail: "详情", text: "文本"
+  }
+};
+var lang = "en";
+function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+function applyLang(l) {
+  lang = l;
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    var k = el.getAttribute("data-i18n");
+    if (I18N[lang][k] != null) el.textContent = I18N[lang][k];
+  });
+  document.getElementById("btn-en").classList.toggle("active", l === "en");
+  document.getElementById("btn-zh").classList.toggle("active", l === "zh");
+  document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+}
+document.getElementById("btn-en").onclick = function () { applyLang("en"); };
+document.getElementById("btn-zh").onclick = function () { applyLang("zh"); };
+function showTab(name) {
+  document.getElementById("panel-json").classList.toggle("hidden", name !== "json");
+  document.getElementById("panel-srt").classList.toggle("hidden", name !== "srt");
+  document.getElementById("tab-json-btn").classList.toggle("active", name === "json");
+  document.getElementById("tab-srt-btn").classList.toggle("active", name === "srt");
+}
+document.getElementById("tab-json-btn").onclick = function () { showTab("json"); };
+document.getElementById("tab-srt-btn").onclick = function () { showTab("srt"); };
+
+function flatten(obj, prefix, out) {
+  out = out || {};
+  if (obj === null || typeof obj !== "object") { out[prefix || ""] = obj; return out; }
+  if (Array.isArray(obj)) {
+    for (var i = 0; i < obj.length; i++) flatten(obj[i], prefix ? prefix + "[" + i + "]" : "[" + i + "]", out);
+    return out;
+  }
+  var keys = Object.keys(obj);
+  if (!keys.length && prefix) out[prefix] = obj;
+  for (var k = 0; k < keys.length; k++) {
+    var key = keys[k];
+    var path = prefix ? prefix + "." + key : key;
+    var val = obj[key];
+    if (val !== null && typeof val === "object") flatten(val, path, out);
+    else out[path] = val;
+  }
+  return out;
+}
+
+var PH_RE = /\{\{\s*[\w.\-]+\s*\}\}|\{\s*\d+\s*\}|\{\s*[\w.\-]+\s*(?:,[^{}]*)?\}|%\([\w.\-]+\)[#0\- +]*\d*(?:\.\d+)?[sdifFeEgGxXocr]|%(?:\d+\$)?[#0\- +]*\d*(?:\.\d+)?[sdifFeEgGxXoc]/g;
+
+function extractPlaceholders(text) {
+  if (typeof text !== "string") return [];
+  var found = [], m, re = new RegExp(PH_RE.source, "g");
+  while ((m = re.exec(text)) !== null) {
+    var raw = m[0];
+    if (raw.indexOf("{{") === 0) found.push("{{" + raw.replace(/^\{\{\s*|\s*\}\}$/g, "") + "}}");
+    else if (raw.charAt(0) === "{") {
+      var inner = raw.replace(/^\{\s*|\s*\}$/g, "");
+      found.push("{" + inner.split(",")[0].trim() + "}");
+    } else if (raw.indexOf("%(") === 0) {
+      var nm = raw.match(/%\(([\w.\-]+)\)/);
+      found.push("%(" + (nm ? nm[1] : "") + ")");
+    } else found.push(raw);
+  }
+  return found;
+}
+
+function countMap(arr) {
+  var m = {};
+  for (var i = 0; i < arr.length; i++) m[arr[i]] = (m[arr[i]] || 0) + 1;
+  return m;
+}
+
+function placeholderDiff(src, tgt) {
+  var a = countMap(extractPlaceholders(src)), b = countMap(extractPlaceholders(tgt));
+  var missing = [], extra = [], keys = {};
+  Object.keys(a).forEach(function (k) { keys[k] = true; });
+  Object.keys(b).forEach(function (k) { keys[k] = true; });
+  Object.keys(keys).forEach(function (k) {
+    var ca = a[k] || 0, cb = b[k] || 0;
+    if (cb < ca) for (var i = 0; i < ca - cb; i++) missing.push(k);
+    if (cb > ca) for (var j = 0; j < cb - ca; j++) extra.push(k);
+  });
+  return { missing: missing, extra: extra };
+}
+
+function checkJson(srcText, tgtText) {
+  var issues = [], srcObj, tgtObj;
+  try { srcObj = JSON.parse(srcText); }
+  catch (e) { return { ok: false, parseError: "Source: " + e.message, issues: [], totalKeys: 0, errors: 1, warnings: 0, verdict: "FAIL" }; }
+  try { tgtObj = JSON.parse(tgtText); }
+  catch (e) { return { ok: false, parseError: "Target: " + e.message, issues: [], totalKeys: 0, errors: 1, warnings: 0, verdict: "FAIL" }; }
+  var flatSrc = flatten(srcObj), flatTgt = flatten(tgtObj);
+  var srcKeys = Object.keys(flatSrc), tgtKeys = Object.keys(flatTgt);
+  var srcSet = {}, tgtSet = {};
+  srcKeys.forEach(function (k) { srcSet[k] = true; });
+  tgtKeys.forEach(function (k) { tgtSet[k] = true; });
+  srcKeys.forEach(function (k) {
+    if (k === "_sample_notice") return;
+    if (!tgtSet[k]) issues.push({ severity: "error", type: "missing_key", key: k, detail: "Key present in source, missing in target", text: String(flatSrc[k]) });
+  });
+  tgtKeys.forEach(function (k) {
+    if (k === "_sample_notice") return;
+    if (!srcSet[k]) issues.push({ severity: "warn", type: "extra_key", key: k, detail: "Key present in target, missing in source", text: String(flatTgt[k]) });
+  });
+  srcKeys.forEach(function (k) {
+    if (k === "_sample_notice" || !tgtSet[k]) return;
+    var sv = flatSrc[k], tv = flatTgt[k];
+    if (typeof tv === "string" && tv.trim() === "")
+      issues.push({ severity: "error", type: "empty_string", key: k, detail: "Target value is empty or whitespace", text: "\"\"" });
+    if (typeof sv === "string" && typeof tv === "string") {
+      var d = placeholderDiff(sv, tv);
+      if (d.missing.length) issues.push({ severity: "error", type: "placeholder_missing", key: k, detail: "Missing placeholders: " + d.missing.join(", "), text: tv });
+      if (d.extra.length) issues.push({ severity: "error", type: "placeholder_extra", key: k, detail: "Unexpected placeholders: " + d.extra.join(", "), text: tv });
+    }
+  });
+  var errors = issues.filter(function (x) { return x.severity === "error"; }).length;
+  var warnings = issues.filter(function (x) { return x.severity === "warn"; }).length;
+  return { ok: true, parseError: null, issues: issues, totalKeys: srcKeys.filter(function (k) { return k !== "_sample_notice"; }).length, errors: errors, warnings: warnings, verdict: errors === 0 ? "PASS" : "FAIL" };
+}
+function parseTime(s) {
+  var m = String(s).trim().match(/^(\d{1,2}):(\d{2}):(\d{2})[,.](\d{3})$/);
+  if (!m) return null;
+  return ((+m[1]) * 3600 + (+m[2]) * 60 + (+m[3])) * 1000 + (+m[4]);
+}
+function isCjkLine(text) {
+  var letters = [];
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i), code = text.charCodeAt(i);
+    if (/[A-Za-z]/.test(ch) || (code >= 0x4e00 && code <= 0x9fff)) letters.push(code);
+  }
+  if (!letters.length) return false;
+  var cjk = 0;
+  for (var j = 0; j < letters.length; j++) if (letters[j] >= 0x4e00 && letters[j] <= 0x9fff) cjk++;
+  return cjk >= Math.max(1, Math.floor(letters.length / 2));
+}
+function stripTags(text) { return text.replace(/<[^>]+>/g, "").replace(/\{\\[^}]*\}/g, ""); }
+function countChars(text) { return stripTags(text).replace(/\s+/g, "").length; }
+function parseSrt(raw) {
+  var text = raw.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+  if (!text) return { cues: [], formatErrors: [{ severity: "error", type: "format", cue: "-", detail: "Empty SRT input", text: "" }] };
+  var blocks = text.split(/\n\s*\n/), cues = [], formatErrors = [];
+  for (var b = 0; b < blocks.length; b++) {
+    var block = blocks[b].trim();
+    if (!block || /^NOTE\b/i.test(block)) continue;
+    var lines = block.split("\n");
+    if (lines.length < 2) { formatErrors.push({ severity: "error", type: "format", cue: String(cues.length + 1), detail: "Malformed cue block", text: block.slice(0, 120) }); continue; }
+    var idxLine = 0, index = cues.length + 1;
+    if (/^\d+$/.test(lines[0].trim())) { index = parseInt(lines[0].trim(), 10); idxLine = 1; }
+    if (!lines[idxLine] || lines[idxLine].indexOf("-->") < 0) { formatErrors.push({ severity: "error", type: "format", cue: String(index), detail: "Missing timestamp line", text: block.slice(0, 120) }); continue; }
+    var tm = lines[idxLine].match(/^\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{3})/);
+    if (!tm) { formatErrors.push({ severity: "error", type: "format", cue: String(index), detail: "Invalid timestamp format", text: lines[idxLine] }); continue; }
+    cues.push({ index: index, start: parseTime(tm[1]), end: parseTime(tm[2]), startRaw: tm[1], endRaw: tm[2], lines: lines.slice(idxLine + 1) });
+  }
+  return { cues: cues, formatErrors: formatErrors };
+}
+function checkSrt(raw, opts) {
+  var parsed = parseSrt(raw), issues = parsed.formatErrors.slice(), cues = parsed.cues, prevEnd = null;
+  for (var i = 0; i < cues.length; i++) {
+    var c = cues[i], cueLabel = String(c.index), joined = c.lines.join(" | ");
+    if (!c.lines.length || c.lines.every(function (ln) { return !String(ln).trim(); }))
+      issues.push({ severity: "error", type: "empty_cue", cue: cueLabel, detail: "Empty cue text", text: "", time: c.startRaw + " --> " + c.endRaw });
+    if (c.start == null || c.end == null) { issues.push({ severity: "error", type: "format", cue: cueLabel, detail: "Unparseable timestamps", text: joined, time: c.startRaw + " --> " + c.endRaw }); continue; }
+    if (c.start >= c.end) issues.push({ severity: "error", type: "time_invert", cue: cueLabel, detail: "start >= end", text: joined, time: c.startRaw + " --> " + c.endRaw });
+    if (prevEnd != null && c.start < prevEnd) issues.push({ severity: "error", type: "overlap", cue: cueLabel, detail: "Overlaps previous cue by " + (prevEnd - c.start) + " ms", text: joined, time: c.startRaw + " --> " + c.endRaw });
+    prevEnd = c.end;
+    if (c.lines.length > opts.maxLines) issues.push({ severity: "error", type: "too_many_lines", cue: cueLabel, detail: c.lines.length + " lines (max " + opts.maxLines + ")", text: joined, time: c.startRaw + " --> " + c.endRaw });
+    var dur = (c.end - c.start) / 1000;
+    for (var li = 0; li < c.lines.length; li++) {
+      var line = c.lines[li], cjk = isCjkLine(line), maxChars = cjk ? opts.maxCjk : opts.maxLatin, chars = countChars(line);
+      if (chars > maxChars) issues.push({ severity: "error", type: "line_length", cue: cueLabel, detail: chars + " chars > " + maxChars + " (" + (cjk ? "CJK" : "Latin") + ")", text: line, time: c.startRaw + " --> " + c.endRaw });
+      if (dur > 0) {
+        var cps = chars / dur;
+        if (cps > opts.cpsErr) issues.push({ severity: "error", type: "cps_error", cue: cueLabel, detail: "CPS " + cps.toFixed(1) + " > " + opts.cpsErr, text: line, time: c.startRaw + " --> " + c.endRaw });
+        else if (cps > opts.cpsWarn) issues.push({ severity: "warn", type: "cps_warn", cue: cueLabel, detail: "CPS " + cps.toFixed(1) + " > " + opts.cpsWarn, text: line, time: c.startRaw + " --> " + c.endRaw });
+      }
+    }
+  }
+  var errors = issues.filter(function (x) { return x.severity === "error"; }).length;
+  var warnings = issues.filter(function (x) { return x.severity === "warn"; }).length;
+  return { issues: issues, cues: cues.length, errors: errors, warnings: warnings, verdict: errors === 0 ? "PASS" : "FAIL" };
+}
+var JSON_BAD_SRC = {"_sample_notice":"Northpine browser sample WITH DEFECTS","nav.workspace":"Workspace","nav.billing":"Billing","btn.save":"Save","billing.seats_left":"%d seats left","hello.user":"Hello, {userName}","toast.count":"{{count}} tickets open","empty.title":"No results"};
+var JSON_BAD_TGT = {"_sample_notice":"Intentionally broken zh-CN sample","nav.workspace":"工作区","nav.billing":"","btn.save":"保存","billing.seats_left":"剩余席位","hello.user":"你好，{用户名}","toast.count":"工单未关闭","legacy.beta":"旧版 Beta","ghost.key":"多余键"};
+var JSON_OK_SRC = {"_sample_notice":"Northpine clean sample","nav.workspace":"Workspace","nav.billing":"Billing","btn.save":"Save","billing.seats_left":"%d seats left","hello.user":"Hello, {userName}","toast.count":"{{count}} tickets open","empty.title":"No results"};
+var JSON_OK_TGT = {"_sample_notice":"Clean zh-CN sample","nav.workspace":"工作区","nav.billing":"账单","btn.save":"保存","billing.seats_left":"剩余 %d 个席位","hello.user":"你好，{userName}","toast.count":"{{count}} 个工单未关闭","empty.title":"无结果"};
+var SRT_BAD = "1\n00:00:01,000 --> 00:00:02,200\nThis English line is intentionally longer than forty-two characters exactly here.\n欢迎回来这是一条故意超过二十二个汉字限制的中文示例行用来触发行长\n第三行多余\n\n2\n00:00:02,000 --> 00:00:02,400\nABCDEFGHIJKLMNOPQRSTUV\n超速阅读测试字样一二三四\n\n3\n00:00:05,000 --> 00:00:04,000\nInverted timeline\n时间倒挂\n\n4\n00:00:06,000 --> 00:00:08,000\nOverlap next\n重叠下一段\n\n5\n00:00:07,500 --> 00:00:09,000\nOverlapped cue\n被重叠\n";
+var SRT_OK = "1\n00:00:01,000 --> 00:00:03,200\nWelcome back to Ship Notes.\n欢迎回到《Ship Notes》。\n\n2\n00:00:03,400 --> 00:00:05,800\nToday: PulseDesk Sample launch.\n今天拆解 PulseDesk 发布。\n\n3\n00:00:06,000 --> 00:00:08,500\nEmpty states are clearer now.\n空状态文案也更清晰。\n";
+
+function tagHtml(sev) {
+  if (sev === "error") return '<span class="tag tag-err">ERROR</span>';
+  if (sev === "warn") return '<span class="tag tag-warn">WARN</span>';
+  return '<span class="tag tag-ok">OK</span>';
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+  });
+}
+function mdTick() { return String.fromCharCode(96); }
+function toJsonMarkdown(r) {
+  var tick = mdTick();
+  var lines = ["# JSON QA Report", "", "- Verdict: **" + r.verdict + "**", "- Total keys: " + r.totalKeys, "- Errors: " + r.errors, "- Warnings: " + r.warnings, "", "| Severity | Type | Key | Detail |", "|---|---|---|---|"];
+  r.issues.forEach(function (it) { lines.push("| " + it.severity + " | " + it.type + " | " + tick + it.key + tick + " | " + String(it.detail).replace(/\|/g, "\\|") + " |"); });
+  if (!r.issues.length) lines.push("| ok | none | - | No issues |");
+  return lines.join("\n") + "\n";
+}
+function toSrtMarkdown(r) {
+  var tick = mdTick();
+  var lines = ["# SRT QA Report", "", "- Verdict: **" + r.verdict + "**", "- Cues: " + r.cues, "- Errors: " + r.errors, "- Warnings: " + r.warnings, "", "| Severity | Type | Cue | Detail |", "|---|---|---|---|"];
+  r.issues.forEach(function (it) { lines.push("| " + it.severity + " | " + it.type + " | #" + it.cue + " | " + String(it.detail).replace(/\|/g, "\\|") + " |"); });
+  if (!r.issues.length) lines.push("| ok | none | - | No issues |");
+  return lines.join("\n") + "\n";
+}
+function renderJson(result) {
+  var msg = document.getElementById("json-msg"), kpis = document.getElementById("json-kpis"), table = document.getElementById("json-table");
+  if (!result.ok) {
+    msg.innerHTML = '<div class="msg msg-err" data-testid="json-parse-error"><strong>' + t("invalidJson") + ':</strong> ' + escapeHtml(result.parseError) + "</div>";
+    kpis.classList.add("hidden"); table.classList.add("hidden");
+    window.__lastJsonReport = "# JSON QA Report\n\nFAIL parse: " + result.parseError + "\n";
+    window.__lastJsonResult = result; return;
+  }
+  var vClass = result.verdict === "PASS" ? "verdict-pass" : "verdict-fail";
+  msg.innerHTML = result.verdict === "PASS"
+    ? '<div class="msg msg-ok" data-testid="json-verdict">PASS — 0 errors / ' + result.warnings + " warnings</div>"
+    : '<div class="msg msg-err" data-testid="json-verdict">FAIL — ' + result.errors + " errors / " + result.warnings + " warnings</div>";
+  kpis.classList.remove("hidden");
+  kpis.innerHTML =
+    '<div class="kpi"><div class="n" data-testid="json-total">' + result.totalKeys + '</div><div class="l">' + t("totalKeys") + "</div></div>" +
+    '<div class="kpi"><div class="n" data-testid="json-errors">' + result.errors + '</div><div class="l">' + t("errors") + "</div></div>" +
+    '<div class="kpi"><div class="n" data-testid="json-warnings">' + result.warnings + '</div><div class="l">' + t("warnings") + "</div></div>" +
+    '<div class="kpi"><div class="n ' + vClass + '" data-testid="json-passfail">' + result.verdict + '</div><div class="l">' + t("verdict") + "</div></div>";
+  table.classList.remove("hidden");
+  if (!result.issues.length) table.innerHTML = '<div class="msg msg-ok" style="margin:0;border:0;border-radius:0">' + t("noIssues") + "</div>";
+  else {
+    var rows = result.issues.map(function (it) {
+      return '<tr data-issue-type="' + it.type + '"><td>' + tagHtml(it.severity) + '</td><td class="mono">' + escapeHtml(it.type) + '</td><td class="mono">' + escapeHtml(it.key) + "</td><td>" + escapeHtml(it.detail) + '</td><td class="mono">' + escapeHtml(it.text || "") + "</td></tr>";
+    }).join("");
+    table.innerHTML = '<table data-testid="json-table"><thead><tr><th>' + t("sev") + "</th><th>" + t("type") + "</th><th>" + t("key") + "</th><th>" + t("detail") + "</th><th>" + t("text") + "</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+  window.__lastJsonReport = toJsonMarkdown(result);
+  window.__lastJsonResult = result;
+}
+function renderSrt(result) {
+  var msg = document.getElementById("srt-msg"), kpis = document.getElementById("srt-kpis"), table = document.getElementById("srt-table");
+  var vClass = result.verdict === "PASS" ? "verdict-pass" : "verdict-fail";
+  msg.innerHTML = result.verdict === "PASS"
+    ? '<div class="msg msg-ok" data-testid="srt-verdict">PASS — 0 errors / ' + result.warnings + " warnings</div>"
+    : '<div class="msg msg-err" data-testid="srt-verdict">FAIL — ' + result.errors + " errors / " + result.warnings + " warnings</div>";
+  kpis.classList.remove("hidden");
+  kpis.innerHTML =
+    '<div class="kpi"><div class="n" data-testid="srt-cues">' + result.cues + '</div><div class="l">' + t("cues") + "</div></div>" +
+    '<div class="kpi"><div class="n" data-testid="srt-errors">' + result.errors + '</div><div class="l">' + t("errors") + "</div></div>" +
+    '<div class="kpi"><div class="n" data-testid="srt-warnings">' + result.warnings + '</div><div class="l">' + t("warnings") + "</div></div>" +
+    '<div class="kpi"><div class="n ' + vClass + '" data-testid="srt-passfail">' + result.verdict + '</div><div class="l">' + t("verdict") + "</div></div>";
+  table.classList.remove("hidden");
+  if (!result.issues.length) table.innerHTML = '<div class="msg msg-ok" style="margin:0;border:0;border-radius:0">' + t("noIssues") + "</div>";
+  else {
+    var rows = result.issues.map(function (it) {
+      return '<tr data-issue-type="' + it.type + '"><td>' + tagHtml(it.severity) + '</td><td class="mono">' + escapeHtml(it.type) + '</td><td class="mono">#' + escapeHtml(String(it.cue)) + (it.time ? "<br>" + escapeHtml(it.time) : "") + "</td><td>" + escapeHtml(it.detail) + '</td><td class="mono">' + escapeHtml(it.text || "") + "</td></tr>";
+    }).join("");
+    table.innerHTML = '<table data-testid="srt-table"><thead><tr><th>' + t("sev") + "</th><th>" + t("type") + "</th><th>" + t("key") + "</th><th>" + t("detail") + "</th><th>" + t("text") + "</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+  window.__lastSrtReport = toSrtMarkdown(result);
+  window.__lastSrtResult = result;
+}
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+  return Promise.reject(new Error("no clipboard"));
+}
+document.getElementById("json-run").onclick = function () {
+  renderJson(checkJson(document.getElementById("srcJson").value, document.getElementById("tgtJson").value));
+};
+document.getElementById("json-sample-bad").onclick = function () {
+  document.getElementById("srcJson").value = JSON.stringify(JSON_BAD_SRC, null, 2);
+  document.getElementById("tgtJson").value = JSON.stringify(JSON_BAD_TGT, null, 2);
+  renderJson(checkJson(document.getElementById("srcJson").value, document.getElementById("tgtJson").value));
+};
+document.getElementById("json-sample-ok").onclick = function () {
+  document.getElementById("srcJson").value = JSON.stringify(JSON_OK_SRC, null, 2);
+  document.getElementById("tgtJson").value = JSON.stringify(JSON_OK_TGT, null, 2);
+  renderJson(checkJson(document.getElementById("srcJson").value, document.getElementById("tgtJson").value));
+};
+document.getElementById("json-clear").onclick = function () {
+  document.getElementById("srcJson").value = "";
+  document.getElementById("tgtJson").value = "";
+  document.getElementById("json-msg").innerHTML = "";
+  document.getElementById("json-kpis").classList.add("hidden");
+  document.getElementById("json-table").classList.add("hidden");
+};
+document.getElementById("json-copy").onclick = function () {
+  copyText(window.__lastJsonReport || "").then(function () {
+    document.getElementById("json-msg").innerHTML = '<div class="msg msg-info">' + t("copied") + "</div>";
+  }).catch(function () {
+    document.getElementById("json-msg").innerHTML = '<div class="msg msg-err">' + t("copyFail") + "</div>";
+  });
+};
+function srtOpts() {
+  return {
+    maxLatin: +document.getElementById("maxLatin").value || 42,
+    maxCjk: +document.getElementById("maxCjk").value || 22,
+    maxLines: +document.getElementById("maxLines").value || 2,
+    cpsWarn: +document.getElementById("cpsWarn").value || 17,
+    cpsErr: +document.getElementById("cpsErr").value || 20
+  };
+}
+document.getElementById("srt-run").onclick = function () {
+  renderSrt(checkSrt(document.getElementById("srtText").value, srtOpts()));
+};
+document.getElementById("srt-sample-bad").onclick = function () {
+  document.getElementById("srtText").value = SRT_BAD;
+  renderSrt(checkSrt(SRT_BAD, srtOpts()));
+};
+document.getElementById("srt-sample-ok").onclick = function () {
+  document.getElementById("srtText").value = SRT_OK;
+  renderSrt(checkSrt(SRT_OK, srtOpts()));
+};
+document.getElementById("srt-clear").onclick = function () {
+  document.getElementById("srtText").value = "";
+  document.getElementById("srt-msg").innerHTML = "";
+  document.getElementById("srt-kpis").classList.add("hidden");
+  document.getElementById("srt-table").classList.add("hidden");
+};
+document.getElementById("srt-copy").onclick = function () {
+  copyText(window.__lastSrtReport || "").then(function () {
+    document.getElementById("srt-msg").innerHTML = '<div class="msg msg-info">' + t("copied") + "</div>";
+  }).catch(function () {
+    document.getElementById("srt-msg").innerHTML = '<div class="msg msg-err">' + t("copyFail") + "</div>";
+  });
+};
+window.NorthpineQA = {
+  checkJson: checkJson, checkSrt: checkSrt, flatten: flatten, extractPlaceholders: extractPlaceholders, parseSrt: parseSrt,
+  samples: { JSON_BAD_SRC: JSON_BAD_SRC, JSON_BAD_TGT: JSON_BAD_TGT, JSON_OK_SRC: JSON_OK_SRC, JSON_OK_TGT: JSON_OK_TGT, SRT_BAD: SRT_BAD, SRT_OK: SRT_OK }
+};
+var params = new URLSearchParams(location.search);
+var auto = params.get("auto");
+if (auto === "json-bad") { showTab("json"); document.getElementById("json-sample-bad").click(); }
+else if (auto === "json-ok") { showTab("json"); document.getElementById("json-sample-ok").click(); }
+else if (auto === "srt-bad") { showTab("srt"); document.getElementById("srt-sample-bad").click(); }
+else if (auto === "srt-ok") { showTab("srt"); document.getElementById("srt-sample-ok").click(); }
+else if (auto === "json-invalid") {
+  showTab("json");
+  document.getElementById("srcJson").value = "{bad";
+  document.getElementById("tgtJson").value = "{}";
+  document.getElementById("json-run").click();
+}
+applyLang("en");
+})();
+</script>
+</body>
+</html>
